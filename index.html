@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hasil Cooper Test</title>
+   <style>
+    :root {
+      --bg: #eaf3ff;
+      --card: #ffffff;
+      --accent: #1e88e5;
+      --muted: #6b7280;
+      --shadow: 0 6px 18px rgba(12,18,30,0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", system-ui, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: #111;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header img {
+      width: 48px;
+      height: 48px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      color: var(--accent);
+    }
+
+    p.lead {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    form .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input, select {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #d9e1ee;
+      min-width: 120px;
+    }
+
+    table button {
+        background: #000000; 
+        color: #ffffff; 
+        border: none;
+        padding: 6px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+        transition: 0.2s ease;
+    }
+
+    table button:hover {
+        background: #333333;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    /* warna tombol */
+    #addBtn { background: #2196f3; }
+    #importCsv { background: #9c27b0; }
+    #clearAll { background: #f44336; }
+    #exportCsv { background: #ff9800; }
+    #exportXlsx { background: #4caf50; }
+    #exportPdf { background: #3f51b5; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+    }
+
+    th, td {
+      padding: 8px;
+      border-bottom: 1px solid #eef2f6;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .verypoor { 
+        background: #ffe6e6; 
+        color: #9b1c1c; 
+    }
+
+    .poor { 
+        background: #fff1e6; 
+        color: #b24b00; 
+    }
+
+    .fair { 
+        background: #fff7db; 
+        color: #856400; 
+    }
+
+    .good { 
+        background: #e6fff0; 
+        color: #027a3d; 
+    }
+
+    .excellent { 
+        background: #e6f7ff; 
+        color: #045a86; 
+    }
+
+    .superior { 
+        background: #eaf6ff; 
+        color: #003e66; 
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+
+  <!-- Libraries for export (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+</head>
+
+<body>
+  <div class="container">
+    <div class="card">
+      <header>
+        <img src="LOGO KOMPAS.png" alt="Icon KOMPAS">
+        <div>
+          <h1>Kalkulator VO₂Max </h1>
+          <p class="lead">Website sederhana untuk menghitung VO₂max CaAng atau AB berdasarkan tes lari 12 menit (Cooper Test).<br>Masukkan data peserta, sistem akan otomatis menentukan kategori kebugaran sesuai usia dan jenis kelamin.</p>
+        </div>
+      </header>
+    </div>
+
+    <div class="card">
+      <form id="personForm" onsubmit="return false;">
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <div style="flex:1;min-width:220px">
+            <label>Nama</label>
+            <input id="name" required placeholder="Nama peserta" />
+          </div>
+          <div>
+            <label>Jenis Kelamin</label>
+            <select id="gender"><option value="L">L (Laki-laki)</option><option value="P">P (Perempuan)</option></select>
+          </div>
+          <div>
+            <label>Usia</label>
+            <input id="age" type="number" min="10" max="120" value="20" />
+          </div>
+          <div>
+            <label>Jarak (meter) — 12 menit</label>
+            <input id="distance" type="number" min="0" step="1" value="2500" />
+          </div>
+          <div style="align-self:end">
+            <button id="addBtn">Tambah</button>
+          </div>
+        </div>
+      </form>
+      <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <div class="actions">
+          <button id="importCsv">Import CSV</button>
+          <input type="file" id="csvFile" accept=".csv" style="display:none" />
+          <button id="clearAll">Hapus Semua</button>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button id="exportCsv">Export CSV</button>
+          <button id="exportXlsx">Export Excel</button>
+          <button id="exportPdf">Export PDF</button>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:10px">Tips: kamu bisa import  file CSV dengan kolom: Nama, L/P, Usia, Jarak (m). Contoh: Andi, L, 21, 2800</p>
+    </div>
+
+    <div class="card">
+      <div style="overflow:auto">
+        <table id="table">
+          <thead>
+            <tr><th>No.</th>
+                <th>Nama</th>
+                <th>L/P</th>
+                <th>Usia</th>
+                <th>Jarak(m)</th>
+                <th>VO₂max</th>
+                <th>Kategori</th>
+                </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>By cyrillans^^ xixi~</footer>
+  </div>
+
+  <script>
+    // Thresholds based on the images you provided. Modify if needed.
+    const thresholds = {
+      P: [ // Perempuan
+        {ageMax:19, bins:[25,30.9,34.9,38.9,41.9]},
+        {ageMax:29, bins:[23.6,28.9,32.9,36.9,41]},
+        {ageMax:39, bins:[22.8,26.9,31.4,35.6,40]},
+        {ageMax:49, bins:[21,24.4,28.9,32.8,36.9]},
+        {ageMax:59, bins:[20.2,22.7,26.9,31.4,35.7]},
+        {ageMax:999, bins:[17.5,20.1,24.4,30.2,31.4]}
+      ],
+      L: [ // Laki-laki
+        {ageMax:19, bins:[35,38.3,45.1,50.9,55.9]},
+        {ageMax:29, bins:[33,36.4,42.4,46.4,52.4]},
+        {ageMax:39, bins:[31.5,35.4,40.9,44.9,49.4]},
+        {ageMax:49, bins:[30.2,32.3,36.7,39.9,43.8]},
+        {ageMax:59, bins:[26.1,30.9,35.7,38.9,41.0]},
+        {ageMax:999, bins:[20.5,26,32.2,36.4,44.2]}
+      ]
+    };
+
+    const labels = ['Very Poor','Poor','Fair','Good','Excellent','Superior'];
+
+    const state = [];
+
+    const tbody = document.querySelector('#table tbody');
+    const form = document.getElementById('personForm');
+    const inputs = {name:document.getElementById('name'), gender:document.getElementById('gender'), age:document.getElementById('age'), distance:document.getElementById('distance')};
+
+    function calcVO2(distance){
+      // Cooper 12-min formula
+      return (Number(distance) - 504.9)/44.73;
+    }
+
+    function categorize(gender, age, vo2){
+      const band = thresholds[gender] || thresholds['L'];
+      for(const row of band){
+        if(age <= row.ageMax){
+          const b = row.bins;
+          for(let i=0;i<b.length;i++){
+            if(vo2 < b[i]) return labels[i];
+          }
+          return labels[labels.length-1];
+        }
+      }
+      return 'Unknown';
+    }
+
+    function addPerson(person){
+      state.push(person);
+      renderTable();
+    }
+
+    function removeAt(idx){
+      state.splice(idx,1);
+      renderTable();
+    }
+
+    function renderTable(){
+      tbody.innerHTML='';
+      state.forEach((p,i)=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i+1}</td>
+          <td>${escapeHtml(p.name)}</td>
+          <td>${p.gender}</td>
+          <td>${p.age}</td>
+          <td>${p.distance}</td>
+          <td>${p.vo2.toFixed(2)}</td>
+          <td><span class="badge ${classFor(p.category)}">${p.category}</span></td>
+          <td><button data-idx="${i}">Hapus</button></td>
+        `;
+        tr.querySelector('button').addEventListener('click',()=>removeAt(i));
+        tbody.appendChild(tr);
+      })
+    }
+
+    function classFor(cat){
+      switch(cat){
+        case 'Very Poor': return 'verypoor';
+        case 'Poor': return 'poor';
+        case 'Fair': return 'fair';
+        case 'Good': return 'good';
+        case 'Excellent': return 'excellent';
+        case 'Superior': return 'superior';
+        default: return '';
+      }
+    }
+
+    function escapeHtml(s){return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
+
+    document.getElementById('addBtn').addEventListener('click',()=>{
+      const name = inputs.name.value.trim();
+      const gender = inputs.gender.value;
+      const age = Number(inputs.age.value);
+      const distance = Number(inputs.distance.value);
+      if(!name || !gender || !age || !distance){alert('Lengkapi semua field');return}
+      const vo2 = calcVO2(distance);
+      const cat = categorize(gender,age,vo2);
+      addPerson({name,gender,age,distance,vo2,category:cat});
+      inputs.name.value='';inputs.distance.value='';inputs.age.value=20;inputs.name.focus();
+    });
+
+    // CSV import
+    document.getElementById('importCsv').addEventListener('click',()=>document.getElementById('csvFile').click());
+    document.getElementById('csvFile').addEventListener('change',async (e)=>{
+      const f = e.target.files[0]; if(!f) return;
+      const text = await f.text();
+      const rows = text.split(/\r?\n/).map(r=>r.trim()).filter(r=>r);
+      for(const r of rows){
+        const cols = r.split(',').map(c=>c.trim());
+        // try to support header or no header
+        if(cols[0].toLowerCase()==='nama' || cols[0].toLowerCase()==='name') continue;
+        const [name, jk, usia, jarak] = cols;
+        if(!name) continue;
+        const gender = (jk||'L').toUpperCase().startsWith('P')?'P':'L';
+        const age = Number(usia)||20; const distance = Number(jarak)||0;
+        const vo2 = calcVO2(distance);
+        const cat = categorize(gender,age,vo2);
+        addPerson({name,gender,age,distance,vo2,category:cat});
+      }
+      e.target.value='';
+    });
+
+    document.getElementById('clearAll').addEventListener('click',()=>{if(confirm('Hapus semua data?')){state.length=0;renderTable()}});
+
+    // export CSV
+    document.getElementById('exportCsv').addEventListener('click',()=>{
+      if(state.length===0){alert('Tidak ada data');return}
+      const header = ['Nama','JK','Usia','Jarak_m','VO2max','Kategori'];
+      const csv = [header.join(',')].concat(state.map(p=>[p.name,p.gender,p.age,p.distance,p.vo2.toFixed(2),p.category].map(cell=>`"${String(cell).replace(/"/g,'""')}"`).join(','))).join('\n');
+      const blob = new Blob([csv],{type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='vo2_results.csv'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    // export Excel (SheetJS)
+    document.getElementById('exportXlsx').addEventListener('click',()=>{
+      if(state.length===0){alert('Tidak ada data');return}
+      const ws_data = [['Nama','JK','Usia','Jarak_m','VO2max','Kategori']].concat(state.map(p=>[p.name,p.gender,p.age,p.distance,Number(p.vo2.toFixed(2)),p.category]));
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(ws_data);
+      XLSX.utils.book_append_sheet(wb, ws, 'VO2');
+      XLSX.writeFile(wb, 'vo2_results.xlsx');
+    });
+
+    // export PDF using jsPDF + autotable
+    document.getElementById('exportPdf').addEventListener('click',()=>{
+      if(state.length===0){alert('Tidak ada data');return}
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({orientation:'landscape'});
+      const head = [['#','Nama','JK','Usia','Jarak_m','VO2max','Kategori']];
+      const body = state.map((p,i)=>[i+1,p.name,p.gender,p.age,p.distance,p.vo2.toFixed(2),p.category]);
+      doc.setFontSize(14); doc.text('VO2max Results',14,14);
+      doc.autoTable({startY:20, head: head, body: body, styles:{fontSize:9}});
+      doc.save('vo2_results.pdf');
+    });
+
+    // initial demo data (optional)
+    const demo = [
+      ['Cyrilla Nathania Silalahi','P', 19, 1980]
+    ];
+    demo.forEach(r=>{
+      const [name, jk, age, dist] = r; const vo2 = calcVO2(dist); const cat = categorize(jk,age,vo2); addPerson({name,gender:jk,age,fitness:0,distance:dist,vo2,category:cat});
+    });
+
+  </script>
+</body>
+</html>
